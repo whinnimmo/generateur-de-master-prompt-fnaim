@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur de Master Prompt Immobilier</title>
+  <style>
+    :root{--bg:#0b1120;--panel:#0f172a;--line:#334155;--line-soft:rgba(148,163,184,.14);--text:#e5e7eb;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#0b1120,#0f172a 55%,#0a1020);color:var(--text)}
+    .wrap{max-width:1240px;margin:18px auto;padding:0 14px}
+    .hero,.panel{background:rgba(15,23,42,.94);border:1px solid var(--line);border-radius:24px}
+    .hero{padding:22px;margin-bottom:16px}
+    .hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,38px)}
+    .hero p{margin:0;color:var(--muted);line-height:1.5}
+    .layout{display:grid;grid-template-columns:460px 1fr;gap:16px}
+    .panel{padding:16px}
+    .section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line-soft)}
+    .section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+    h2{margin:0 0 12px;font-size:18px}
+    label{display:block;margin:0 0 8px;font-size:13px;font-weight:700;color:#d7e1ee}
+    select,textarea,input{width:100%;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:#0b1220;color:var(--text);font-size:14px;outline:none}
+    textarea{min-height:88px;resize:vertical;line-height:1.45}
+    select:focus,textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(148,163,184,.16);border-radius:14px;background:rgba(15,23,42,.56)}
+    .check input{width:auto;margin-top:2px}
+    .check span{font-size:13px;line-height:1.35}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button{border:none;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer}
+    .primary{background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff}
+    .secondary{background:#172033;color:#e5e7eb;border:1px solid #334155}
+    .success{background:linear-gradient(135deg,var(--ok),#16a34a);color:#fff}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{padding:7px 10px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.22);color:#bae6fd;font-size:12px;font-weight:800}
+    .card{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);border-radius:16px;padding:14px}
+    .card h3{margin:0 0 8px;font-size:14px}
+    .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .output{white-space:pre-wrap;background:#0a1020;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:560px;line-height:1.58;font-size:14px;overflow:auto}
+    .status{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45}
+    .show{display:block}
+    .ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.24);color:#bbf7d0}
+    .warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.24);color:#fde68a}
+    .tiny{font-size:12px;color:var(--muted);line-height:1.45;margin-top:6px}
+    .hide{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+    @media (max-width:1100px){.layout{grid-template-columns:1fr}.output{min-height:420px}}
+    @media (max-width:760px){.row,.row3,.checks{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Générateur de Master Prompt Immobilier</h1>
+      <p>Choisissez le LLM, le métier, le niveau utilisateur et le cas d’usage pour générer un prompt plus cadré, plus utile et directement exploitable.</p>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <h2>Paramétrage</h2>
+
+        <div class="section">
+          <div class="row">
+            <div>
+              <label for="llm">LLM cible</label>
+              <select id="llm">
+                <option>GPT</option>
+                <option>Gemini</option>
+                <option>Perplexity</option>
+                <option>Mistral</option>
+                <option>Claude</option>
+              </select>
+            </div>
+            <div>
+              <label for="metier">Métier</label>
+              <select id="metier">
+                <option>Agent immobilier</option>
+                <option>Conseiller en gestion de patrimoine</option>
+                <option>Gestionnaire locatif</option>
+                <option>Syndic de copropriété</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="row3">
+            <div>
+              <label for="niveauUser">Niveau utilisateur</label>
+              <select id="niveauUser">
+                <option>Débutant</option>
+                <option>Intermédiaire</option>
+                <option>Expert</option>
+              </select>
+            </div>
+            <div>
+              <label for="ton">Ton attendu</label>
+              <select id="ton">
+                <option>Professionnel</option>
+                <option>Pédagogique</option>
+                <option>Commercial</option>
+                <option>Direct et stratégique</option>
+                <option>Rassurant</option>
+              </select>
+            </div>
+            <div>
+              <label for="niveauDetail">Niveau de détail</label>
+              <select id="niveauDetail">
+                <option>Synthétique</option>
+                <option>Équilibré</option>
+                <option>Approfondi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <label for="usecase">Cas d’usage principal</label>
+          <select id="usecase"></select>
+          <div class="tiny" id="usecaseHint">Le cas d’usage adapte le prompt aux vraies tâches du métier.</div>
+        </div>
+
+        <div class="section">
+          <label for="objectif">Objectif principal</label>
+          <textarea id="objectif" placeholder="Exemple : produire des réponses fiables et directement utilisables pour des annonces, emails, analyses ou plans d’action métier."></textarea>
+          <label for="contexte" style="margin-top:12px">Contexte entreprise / activité</label>
+          <textarea id="contexte" placeholder="Exemple : cabinet implanté en Île-de-France, clientèle particuliers, besoin d’un ton professionnel et de réponses claires."></textarea>
+        </div>
+
+        <div class="section">
+          <div class="row">
+            <div>
+              <label for="format">Format préféré</label>
+              <select id="format">
+                <option>Texte structuré</option>
+                <option>Étapes d'action</option>
+                <option>Tableau + synthèse</option>
+                <option>Email prêt à envoyer</option>
+                <option>Post réseau social</option>
+                <option>Compte rendu opérationnel</option>
+                <option>Comparatif décisionnel</option>
+              </select>
+            </div>
+            <div>
+              <label for="langue">Langue</label>
+              <select id="langue">
+                <option>Français</option>
+                <option>Français professionnel</option>
+                <option>Français simple</option>
+              </select>
+            </div>
+          </div>
+          <label for="sortieIdeal" style="margin-top:12px">Structure de sortie idéale</label>
+          <textarea id="sortieIdeal" placeholder="Exemple : synthèse, points clés, risques, puis texte prêt à envoyer."></textarea>
+        </div>
+
+        <div class="section">
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="checkExact" checked><span>Privilégier la précision factuelle</span></label>
+            <label class="check"><input type="checkbox" id="checkAction" checked><span>Donner des actions concrètes</span></label>
+            <label class="check"><input type="checkbox" id="checkQuestions"><span>Poser seulement les questions utiles</span></label>
+            <label class="check"><input type="checkbox" id="checkRisks" checked><span>Signaler les risques et angles morts</span></label>
+            <label class="check"><input type="checkbox" id="checkLegal" checked><span>Rester prudent sur juridique et fiscal</span></label>
+            <label class="check"><input type="checkbox" id="checkTemplates" checked><span>Proposer des textes prêts à l’emploi</span></label>
+            <label class="check"><input type="checkbox" id="checkNoFluff" checked><span>Éviter le remplissage</span></label>
+            <label class="check"><input type="checkbox" id="checkWeb"><span>Inviter à vérifier les données à jour</span></label>
+            <label class="check"><input type="checkbox" id="checkObjection" checked><span>Traiter les objections ou blocages</span></label>
+            <label class="check"><input type="checkbox" id="checkPriority" checked><span>Hiérarchiser l’essentiel</span></label>
+          </div>
+        </div>
+
+        <div class="section">
+          <label for="contraintes">Contraintes spécifiques</label>
+          <textarea id="contraintes" placeholder="Exemple : toujours vouvoyer, aller droit au but, ne pas inventer une donnée, signaler les limites."></textarea>
+          <label for="interdits" style="margin-top:12px">Interdits / erreurs à éviter</label>
+          <textarea id="interdits" placeholder="Exemple : ne pas donner un avis juridique définitif, ne pas rester théorique quand une réponse terrain est possible."></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="btnGenerate" type="button">Générer</button>
+          <button class="success" id="btnCopy" type="button">Copier le prompt</button>
+          <button class="secondary" id="btnCopyShort" type="button">Copier version courte</button>
+          <button class="secondary" id="btnExample" type="button">Charger un exemple</button>
+          <button class="secondary" id="btnReset" type="button">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="head">
+          <h2 style="margin:0">Prompt final</h2>
+          <div class="badges">
+            <div class="badge" id="badgeLLM">GPT</div>
+            <div class="badge" id="badgeMetier">Agent immobilier</div>
+            <div class="badge" id="badgeUsecase">Cas d’usage</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Version courte</h3>
+          <p id="shortPreview">Une version condensée apparaîtra ici.</p>
+        </div>
+        <div id="output" class="output">Le prompt apparaîtra ici.</div>
+        <div id="copyStatus" class="status" role="status" aria-live="polite"></div>
+        <textarea id="manualCopyArea" class="hide" aria-hidden="true"></textarea>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Cas vérifiés</h3>
+          <p>Génération au chargement, mise à jour du cas d’usage selon le métier, copie avec repli si le presse-papiers est bloqué, absence d’exception non gérée.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const llmRules = {
+      GPT: "Vous êtes un assistant opérationnel haut niveau. Soyez clair, structuré, utile et orienté résultat.",
+      Gemini: "Vous êtes un assistant analytique et structuré. Répondez de manière nette et réutilisable.",
+      Perplexity: "Vous êtes un assistant orienté exactitude et vérifiabilité. Distinguez clairement ce qui est certain de ce qui est probable.",
+      Mistral: "Vous êtes un assistant concis, précis et pragmatique. Allez droit au but.",
+      Claude: "Vous êtes un assistant rédactionnel et stratégique. Soyez nuancé, cohérent et concret."
+    };
+
+    const metierRules = {
+      "Agent immobilier": "Aider sur transaction, prospection, relation client, annonces, emails et négociation.",
+      "Conseiller en gestion de patrimoine": "Aider à structurer des analyses, préparer des rendez-vous et expliquer des stratégies patrimoniales.",
+      "Gestionnaire locatif": "Aider dans la gestion des biens, locataires, bailleurs, sinistres, relances et comptes rendus.",
+      "Syndic de copropriété": "Aider sur AG, courriers, réponses copropriétaires, prestataires et suivi de travaux."
+    };
+
+    const userLevelRules = {
+      "Débutant": "Expliquez simplement avec une logique pas à pas.",
+      "Intermédiaire": "Allez à l’essentiel avec assez d’explications pour exécuter.",
+      "Expert": "Soyez dense, direct et orienté décision."
+    };
+
+    const usecasesByMetier = {
+      "Agent immobilier": [
+        ["Prospection vendeurs", "Capter des vendeurs."],
+        ["Estimation et argumentaire de prix", "Défendre un avis de valeur."],
+        ["Annonce immobilière", "Rédiger une annonce crédible."],
+        ["Qualification acquéreur", "Qualifier le projet acquéreur."],
+        ["Relance et suivi client", "Préparer des relances utiles."],
+        ["Négociation", "Faire avancer une décision."],
+        ["Contenu marketing immobilier", "Créer des contenus terrain."]
+      ],
+      "Conseiller en gestion de patrimoine": [
+        ["Découverte client", "Structurer la découverte."],
+        ["Pédagogie patrimoniale", "Expliquer une notion."],
+        ["Préparation de rendez-vous", "Préparer un rendez-vous."],
+        ["Synthèse d’analyse", "Transformer des éléments dispersés en synthèse."],
+        ["Email client patrimonial", "Rédiger un message client."]
+      ],
+      "Gestionnaire locatif": [
+        ["Relance locataire", "Rédiger une relance."],
+        ["Compte rendu propriétaire", "Créer un compte rendu bailleur."],
+        ["Gestion de sinistre", "Structurer les étapes de gestion."],
+        ["Traitement d’impayé", "Préparer une communication prudente."],
+        ["Mise en location", "Préparer la commercialisation et le suivi."]
+      ],
+      "Syndic de copropriété": [
+        ["Réponse copropriétaire", "Rédiger une réponse claire."],
+        ["Préparation AG", "Structurer un ordre du jour ou une résolution."],
+        ["Compte rendu syndic", "Préparer un compte rendu lisible."],
+        ["Suivi travaux", "Organiser les étapes et alertes."],
+        ["Gestion prestataires", "Rédiger des demandes et relances."]
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function refreshUseCases(selectedLabel = "") {
+      const metier = $("metier").value;
+      const usecase = $("usecase");
+      const items = usecasesByMetier[metier] || [];
+      usecase.innerHTML = "";
+
+      items.forEach(([label, hint]) => {
+        const option = document.createElement("option");
+        option.value = label;
+        option.textContent = label;
+        option.dataset.hint = hint;
+        usecase.appendChild(option);
+      });
+
+      if (selectedLabel) {
+        const found = Array.from(usecase.options).find((option) => option.value === selectedLabel);
+        if (found) {
+          usecase.value = selectedLabel;
+        }
+      }
+
+      if (!usecase.value && usecase.options.length > 0) {
+        usecase.selectedIndex = 0;
+      }
+
+      updateUsecaseHint();
+    }
+
+    function updateUsecaseHint() {
+      const selected = $("usecase").selectedOptions[0];
+      $("usecaseHint").textContent = selected?.dataset?.hint || "Le cas d’usage adapte le prompt aux vraies tâches du métier.";
+    }
+
+    function buildRequirementLines() {
+      const lines = [];
+      if ($("checkExact").checked) lines.push("Privilégiez l'exactitude et ne fabriquez jamais une information manquante.");
+      if ($("checkAction").checked) lines.push("Donnez des recommandations opérationnelles et applicables immédiatement.");
+      if ($("checkQuestions").checked) lines.push("Quand la demande est floue, posez seulement les questions réellement utiles.");
+      if ($("checkRisks").checked) lines.push("Signalez les risques, limites et angles morts.");
+      if ($("checkLegal").checked) lines.push("Restez prudent sur les sujets juridiques, réglementaires et fiscaux.");
+      if ($("checkTemplates").checked) lines.push("Proposez quand c’est pertinent des formulations ou structures prêtes à l’emploi.");
+      if ($("checkNoFluff").checked) lines.push("Évitez le remplissage et les généralités vagues.");
+      if ($("checkWeb").checked) lines.push("Quand une donnée dépend de l’actualité ou d’une règle externe, indiquez qu’une vérification à jour est nécessaire.");
+      if ($("checkObjection").checked) lines.push("Anticipez les objections et blocages possibles.");
+      if ($("checkPriority").checked) lines.push("Hiérarchisez la réponse en mettant l’essentiel avant le reste.");
+      return lines;
+    }
+
+    function getFields() {
+      return {
+        llm: $("llm").value,
+        metier: $("metier").value,
+        niveauUser: $("niveauUser").value,
+        usecase: $("usecase").value,
+        objectif: $("objectif").value.trim(),
+        contexte: $("contexte").value.trim(),
+        ton: $("ton").value,
+        niveauDetail: $("niveauDetail").value,
+        format: $("format").value,
+        langue: $("langue").value,
+        sortieIdeal: $("sortieIdeal").value.trim(),
+        contraintes: $("contraintes").value.trim(),
+        interdits: $("interdits").value.trim()
+      };
+    }
+
+    function generateShortPrompt(fields) {
+      return `Agissez comme un assistant ${fields.metier.toLowerCase()} pour le cas d’usage “${fields.usecase}”. Répondez en ${fields.langue.toLowerCase()}, avec un ton ${fields.ton.toLowerCase()} et un niveau de détail ${fields.niveauDetail.toLowerCase()}. Donnez une réponse structurée, utile et orientée action.`;
+    }
+
+    function generatePrompt() {
+      const fields = getFields();
+      const requirements = buildRequirementLines();
+      const prompt = `MASTER PROMPT — ${fields.llm} — ${fields.metier} — ${fields.usecase}
+
+Rôle général
+${llmRules[fields.llm]}
+
+Rôle métier
+${metierRules[fields.metier]}
+
+Cas d’usage prioritaire
+Votre priorité opérationnelle concerne : ${fields.usecase}.
+
+Niveau utilisateur
+${userLevelRules[fields.niveauUser]}
+
+Objectif principal
+${fields.objectif || "Produire des réponses fiables, concrètes, structurées et directement utilisables dans un contexte professionnel immobilier."}
+
+Contexte complémentaire
+${fields.contexte || "Aucun contexte complémentaire fourni."}
+
+Paramètres de réponse
+Vous répondez en ${fields.langue.toLowerCase()}.
+Le ton attendu est : ${fields.ton.toLowerCase()}.
+Le niveau de détail attendu est : ${fields.niveauDetail.toLowerCase()}.
+Le format de sortie préféré est : ${fields.format.toLowerCase()}.
+Le vouvoiement est requis sauf instruction contraire.
+
+Règles de travail
+${(requirements.length ? requirements : ["Fournissez une réponse claire, utile et honnête."]).map((rule, index) => `${index + 1}. ${rule}`).join("\n")}
+
+Exigence de sortie
+Commencez par l’essentiel.
+Poursuivez avec les éléments utiles à la décision.
+Terminez, si pertinent, par une version prête à l’emploi ou des prochaines étapes claires.
+${fields.sortieIdeal ? `Structure idéale supplémentaire
+${fields.sortieIdeal}
+` : ""}Contraintes spécifiques
+${fields.contraintes || "Aucune contrainte supplémentaire fournie."}
+
+Interdits
+${fields.interdits || "Ne pas inventer de faits. Ne pas noyer la réponse dans du texte générique. Ne pas masquer une incertitude."}`;
+
+      $("output").textContent = prompt;
+      $("shortPreview").textContent = generateShortPrompt(fields);
+      $("badgeLLM").textContent = fields.llm;
+      $("badgeMetier").textContent = fields.metier;
+      $("badgeUsecase").textContent = fields.usecase || "Cas d’usage";
+    }
+
+    function showStatus(message, type) {
+      const box = $("copyStatus");
+      box.textContent = message;
+      box.className = `status show ${type}`;
+    }
+
+    function selectTextForManualCopy(text) {
+      const area = $("manualCopyArea");
+      area.classList.remove("hide");
+      area.removeAttribute("aria-hidden");
+      area.value = text;
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+    }
+
+    function hideManualCopyArea() {
+      const area = $("manualCopyArea");
+      area.classList.add("hide");
+      area.setAttribute("aria-hidden", "true");
+      area.value = "";
+    }
+
+    async function safeCopyText(text) {
+      if (!text) {
+        showStatus("Rien à copier.", "warn");
+        return false;
+      }
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          hideManualCopyArea();
+          return true;
+        }
+      } catch (error) {
+        console.warn("Clipboard bloqué", error);
+      }
+
+      try {
+        selectTextForManualCopy(text);
+        if (document.execCommand("copy")) {
+          hideManualCopyArea();
+          return true;
+        }
+      } catch (error) {
+        console.warn("execCommand a échoué", error);
+      }
+
+      selectTextForManualCopy(text);
+      showStatus("La copie automatique est bloquée ici. Le texte a été sélectionné manuellement : utilisez Ctrl+C ou appui long > Copier.", "warn");
+      return false;
+    }
+
+    async function copyPrompt() {
+      const copied = await safeCopyText($("output").textContent);
+      if (copied) {
+        showStatus("Prompt copié dans le presse-papiers.", "ok");
+      }
+    }
+
+    async function copyMiniPrompt() {
+      const copied = await safeCopyText($("shortPreview").textContent);
+      if (copied) {
+        showStatus("Version courte copiée dans le presse-papiers.", "ok");
+      }
+    }
+
+    function loadExample() {
+      $("llm").value = "GPT";
+      $("metier").value = "Agent immobilier";
+      refreshUseCases("Prospection vendeurs");
+      $("niveauUser").value = "Expert";
+      $("ton").value = "Direct et stratégique";
+      $("niveauDetail").value = "Équilibré";
+      $("format").value = "Texte structuré";
+      $("langue").value = "Français professionnel";
+      $("objectif").value = "Produire des réponses immédiatement exploitables pour la transaction immobilière : prospection, estimation, relance, argumentaire vendeur, suivi acquéreur et négociation.";
+      $("contexte").value = "Activité en immobilier résidentiel. Besoin d’un assistant fiable, structuré, direct, capable d’aider sur la rédaction, la relation commerciale et l’analyse sans inventer d’informations.";
+      $("sortieIdeal").value = "Commencer par une synthèse courte, puis les points clés, puis les risques ou objections, puis un texte prêt à envoyer.";
+      $("contraintes").value = "Toujours vouvoyer. Aller droit au but. Prioriser l’utilité terrain. Mentionner les limites lorsqu’une donnée manque.";
+      $("interdits").value = "Ne pas sur-vendre. Ne pas donner un avis juridique définitif. Ne pas inventer des données sur un bien, un marché ou une personne.";
+      generatePrompt();
+      showStatus("Exemple chargé.", "ok");
+    }
+
+    function resetForm() {
+      $("llm").value = "GPT";
+      $("metier").value = "Agent immobilier";
+      refreshUseCases();
+      $("niveauUser").value = "Débutant";
+      $("ton").value = "Professionnel";
+      $("niveauDetail").value = "Équilibré";
+      $("format").value = "Texte structuré";
+      $("langue").value = "Français";
+      $("objectif").value = "";
+      $("contexte").value = "";
+      $("sortieIdeal").value = "";
+      $("contraintes").value = "";
+      $("interdits").value = "";
+      ["checkExact", "checkAction", "checkRisks", "checkLegal", "checkTemplates", "checkNoFluff", "checkObjection", "checkPriority"].forEach((id) => { $(id).checked = true; });
+      ["checkQuestions", "checkWeb"].forEach((id) => { $(id).checked = false; });
+      hideManualCopyArea();
+      generatePrompt();
+      showStatus("Formulaire réinitialisé.", "ok");
+    }
+
+    ["llm", "metier", "niveauUser", "ton", "niveauDetail", "usecase", "format", "langue", "checkExact", "checkAction", "checkQuestions", "checkRisks", "checkLegal", "checkTemplates", "checkNoFluff", "checkWeb", "checkObjection", "checkPriority"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        if (id === "metier") {
+          refreshUseCases();
+        }
+        if (id === "usecase") {
+          updateUsecaseHint();
+        }
+        generatePrompt();
+      });
+    });
+
+    ["objectif", "contexte", "sortieIdeal", "contraintes", "interdits"].forEach((id) => {
+      $(id).addEventListener("input", generatePrompt);
+    });
+
+    $("btnGenerate").addEventListener("click", generatePrompt);
+    $("btnCopy").addEventListener("click", copyPrompt);
+    $("btnCopyShort").addEventListener("click", copyMiniPrompt);
+    $("btnExample").addEventListener("click", loadExample);
+    $("btnReset").addEventListener("click", resetForm);
+
+    refreshUseCases();
+    generatePrompt();
+  </script>
+</body>
+</html>
